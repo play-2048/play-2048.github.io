@@ -57,21 +57,11 @@ function getLink(html, rel) {
   return hm ? hm[1] : null;
 }
 
-function pngDimensions(rel) {
-  const buf = fs.readFileSync(path.join(ROOT, rel));
-  if (buf.length < 24) return null;
-  if (buf.readUInt32BE(0) !== 0x89504e47 || buf.toString("ascii", 12, 16) !== "IHDR") return null;
-  return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
-}
-
 // 1. Required files
 for (const file of [
-  ".nojekyll",
   "index.html",
-  "404.html",
   "robots.txt",
   "sitemap.xml",
-  "manifest.webmanifest",
   config.indexNowKeyFile,
 ]) {
   check(`file exists: ${file}`, exists(file));
@@ -102,28 +92,14 @@ if (exists("index.html")) {
   check("canonical URL matches config", canonical === canonicalExpected, `got "${canonical}"`);
 
   // Open Graph & Twitter
-  const ogRequired = ["og:type", "og:site_name", "og:title", "og:description", "og:url", "og:image", "og:image:width", "og:image:height", "og:image:alt"];
-  for (const prop of ogRequired) {
+  for (const prop of ["og:type", "og:site_name", "og:title", "og:description", "og:url"]) {
     check(`${prop} present`, Boolean(getMeta(html, "property", prop)));
   }
   check("og:url matches canonical", getMeta(html, "property", "og:url") === canonicalExpected);
   check("og:title matches <title>", getMeta(html, "property", "og:title") === title);
   check("og:description matches meta description", getMeta(html, "property", "og:description") === desc);
 
-  const ogImage = getMeta(html, "property", "og:image") || "";
-  check("og:image uses absolute https URL on site", ogImage.startsWith(BASE + "/"), ogImage);
-  if (ogImage.startsWith(BASE + "/")) {
-    const rel = ogImage.slice(BASE.length + 1);
-    check(`og:image file exists (${rel})`, exists(rel));
-    if (exists(rel) && rel.endsWith(".png")) {
-      const dim = pngDimensions(rel);
-      const w = Number(getMeta(html, "property", "og:image:width"));
-      const h = Number(getMeta(html, "property", "og:image:height"));
-      check("og:image PNG dimensions match metadata (1200x630)", dim && dim.width === 1200 && dim.height === 630 && dim.width === w && dim.height === h, JSON.stringify({ dim, w, h }));
-    }
-  }
-
-  for (const name of ["twitter:card", "twitter:title", "twitter:description", "twitter:image", "twitter:image:alt"]) {
+  for (const name of ["twitter:card", "twitter:title", "twitter:description"]) {
     check(`${name} present`, Boolean(getMeta(html, "name", name)));
   }
   check("twitter:title matches <title>", getMeta(html, "name", "twitter:title") === title);
@@ -174,10 +150,7 @@ if (exists("index.html")) {
       const website = graph.find((n) => hasType(n, "WebSite"));
       const game = graph.find((n) => hasType(n, "VideoGame"));
       check("JSON-LD defines WebSite", Boolean(website && website.url === canonicalExpected));
-      check("JSON-LD defines VideoGame", Boolean(game && game.url === canonicalExpected && game.name && game.image && game.offers));
-      if (game && game.image) {
-        check("JSON-LD VideoGame.image matches og:image", game.image === ogImage);
-      }
+      check("JSON-LD defines VideoGame", Boolean(game && game.url === canonicalExpected && game.name && game.offers));
       if (game && game.offers) {
         check("JSON-LD offer is free (price '0')", String(game.offers.price) === "0" && game.isAccessibleForFree === true);
       }
@@ -200,50 +173,13 @@ if (exists("index.html")) {
   }
 }
 
-// 3. 404.html checks
-if (exists("404.html")) {
-  const html404 = read("404.html");
-  const robots404 = getMeta(html404, "name", "robots") || "";
-  check("404.html has noindex", /noindex/i.test(robots404), robots404);
-}
-
-// 4. Icon dimensions
-const expectedIcons = [
-  ["assets/favicon-48x48.png", 48, 48],
-  ["assets/apple-touch-icon.png", 180, 180],
-  ["assets/icon-192.png", 192, 192],
-  ["assets/icon-512.png", 512, 512],
-];
-for (const [rel, w, h] of expectedIcons) {
-  if (!exists(rel)) {
-    check(`icon exists: ${rel}`, false);
-  } else {
-    const dim = pngDimensions(rel);
-    check(`icon dimensions ${rel} (${w}x${h})`, dim && dim.width === w && dim.height === h, JSON.stringify(dim));
-  }
-}
-
-// 5. manifest.webmanifest
-if (exists("manifest.webmanifest")) {
-  try {
-    const manifest = JSON.parse(read("manifest.webmanifest"));
-    check("manifest is valid JSON", true);
-    check("manifest has name and start_url", Boolean(manifest.name && manifest.start_url === "/"));
-    for (const icon of manifest.icons || []) {
-      check(`manifest icon exists: ${icon.src}`, exists(icon.src.replace(/^\//, "")));
-    }
-  } catch (err) {
-    check("manifest is valid JSON", false, err.message);
-  }
-}
-
-// 6. robots.txt
+// 3. robots.txt
 if (exists("robots.txt")) {
   const robots = read("robots.txt");
   const lines = robots.split(/\r?\n/).map((l) => l.trim());
   check("robots.txt declares Sitemap", lines.includes(`Sitemap: ${BASE}/sitemap.xml`));
   check("robots.txt does not block /", !lines.some((l) => /^Disallow:\s*\/\s*$/i.test(l)));
-  for (const blocked of ["/style.css", "/game.js", "/logic.js", "/ai.js", "/assets/", "/" + config.indexNowKeyFile]) {
+  for (const blocked of ["/style.css", "/game.js", "/logic.js", "/ai.js", "/" + config.indexNowKeyFile]) {
     check(`robots.txt does not disallow ${blocked}`, !lines.some((l) => l.toLowerCase() === `disallow: ${blocked.toLowerCase()}`));
   }
 }

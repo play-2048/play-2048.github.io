@@ -12,10 +12,7 @@
         "style.css",
         "game.js",
         "logic.js",
-        "ai.js",
-        "manifest.webmanifest",
-        "assets/og-image.png",
-        "assets/favicon.svg"
+        "ai.js"
       ]
     }
   ],

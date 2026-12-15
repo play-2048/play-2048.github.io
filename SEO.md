@@ -1,13 +1,13 @@
 # SEO & Automated Indexing
 
-The game's visible UI (`<body>` and `style.css`) stays untouched. All SEO lives in `index.html` `<head>` (title, meta description, canonical, Open Graph, Twitter Card, `WebSite`/`VideoGame` JSON-LD, favicons, `manifest.webmanifest`), `robots.txt`, `sitemap.xml`, `404.html`, and three free GitHub Actions workflows.
+The game's visible UI (`<body>` and `style.css`) stays untouched. All SEO lives in `index.html` `<head>` (title, meta description, canonical, Open Graph, Twitter Card, `WebSite`/`VideoGame` JSON-LD), `robots.txt`, `sitemap.xml`, and three free GitHub Actions workflows.
 
 ## Workflows (100% free, no paid APIs)
 
 1. **`SEO & Tests` (`.github/workflows/seo-ci.yml`)** — runs `node test.js`, `node scripts/check-seo.js`, and a `sitemap.xml` freshness warning on every push to `main` and pull request.
 2. **`Deploy & Notify` (`.github/workflows/deploy.yml`)** — runs on every push to `main` that modifies public site files (or via manual `workflow_dispatch`). Validates SEO, deploys to GitHub Pages (at the exact same `https://play-2048.github.io/` URL), verifies live HTTP 200 on core files, submits to **IndexNow**, and (if `GSC_SERVICE_ACCOUNT_JSON` is set) resubmits `sitemap.xml` to Google Search Console.
 3. **`SEO Autopilot` (`.github/workflows/seo-autopilot.yml`)** — runs automatically on the 1st of every month at 09:00 UTC (no PRs, no manual step). It:
-   - Checks live site health (HTTP 200 on `/`, `robots.txt`, `sitemap.xml`, `manifest.webmanifest`, `assets/og-image.png`, and the IndexNow key file; HTTP 404 on a missing path). Fails the job if anything breaks.
+   - Checks live site health (HTTP 200 on `/`, `robots.txt`, `sitemap.xml`, and the IndexNow key file; HTTP 404 on a missing path). Fails the job if anything breaks.
    - Reads your real 28-day search queries, impressions, clicks, and CTR from the **free** Google Search Console Search Analytics API, checks Google index status via the **free** URL Inspection API, and reads **free** Bing Webmaster query stats.
    - After at least 50 impressions and a 28-day cooldown, compares real non-brand query intent against the 5 pre-written, 52–56 char title/description variants in `scripts/seo-config.json` (plus up to 4 allowlisted extra JSON-LD keywords). If a variant wins by `>= 25%`, it updates `index.html` (keeping `<title>`, `og:title`, and `twitter:title` synced), updates `sitemap.xml` and `.github/seo-state.json`, runs all checks, and pushes directly to `main`.
    - If a previous switch gets `>= 100` impressions and CTR drops by `> 20%`, it automatically reverts and puts the worse variant on a 90-day backoff.
@@ -42,7 +42,6 @@ The game's visible UI (`<body>` and `style.css`) stays untouched. All SEO lives 
      --homepage "https://play-2048.github.io/" \
      --add-topic 2048,2048-game,puzzle-game,browser-game,expectimax,ai,ad-free,javascript,html5-game,github-pages
    ```
-   Optionally upload `assets/og-image.png` under **Settings → General → Social preview**.
 
 ## Local commands
 

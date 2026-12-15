@@ -23,7 +23,7 @@ An ad-free browser version of 2048 enhanced with **Rotate**, **Flip H**, and **P
 ```bash
 node test.js                        # pure 2048 logic unit & fuzz tests
 node bench.js 20 30                 # headless AI benchmark (games, ms/move)
-node scripts/check-seo.js           # validate metadata, sitemap, robots.txt, and assets
+node scripts/check-seo.js           # validate metadata, sitemap, and robots.txt
 node scripts/update-sitemap.js      # refresh sitemap.xml lastmod from git history
 node scripts/seo-optimize.js --dry-run  # preview monthly GSC/Bing metadata optimization
 ```

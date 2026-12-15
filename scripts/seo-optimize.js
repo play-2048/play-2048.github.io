@@ -2,7 +2,7 @@
 // Monthly first-party SEO autopilot (100% free APIs, no paid SERP scrapers).
 //
 // What it does:
-//   1. Verifies live site SEO health (HTTP 200 on core assets, 404 on bogus URL,
+//   1. Verifies live site SEO health (HTTP 200 on core files, 404 on bogus URL,
 //      canonical, robots, sitemap, and IndexNow key file).
 //   2. Pulls real search queries, impressions, clicks, and CTR from:
 //      - Google Search Console Search Analytics API (free, GSC_SERVICE_ACCOUNT_JSON)
@@ -111,22 +111,10 @@ async function runLiveHealthCheck() {
       checkBody: (t) => t.includes(`<loc>${BASE}/</loc>`),
     },
     {
-      name: "manifest.webmanifest",
-      url: `${BASE}/manifest.webmanifest`,
-      expectStatus: 200,
-      checkBody: (t) => { try { return Boolean(JSON.parse(t).name); } catch { return false; } },
-    },
-    {
       name: "IndexNow key file",
       url: `${BASE}/${config.indexNowKeyFile}`,
       expectStatus: 200,
       checkBody: (t) => t.trim() === INDEXNOW_KEY,
-    },
-    {
-      name: "assets/og-image.png",
-      url: `${BASE}/assets/og-image.png`,
-      expectStatus: 200,
-      binary: true,
     },
     {
       name: "Missing path returns 404",

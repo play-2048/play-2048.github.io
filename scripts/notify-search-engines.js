@@ -52,7 +52,6 @@ async function verifyLive() {
     { url: `${BASE}/robots.txt`, expect: (text) => text.includes(`Sitemap: ${SITEMAP_URL}`) },
     { url: SITEMAP_URL, expect: (text) => text.includes(`<loc>${BASE}/</loc>`) },
     { url: KEY_LOCATION, expect: (text) => text.trim() === INDEXNOW_KEY },
-    { url: `${BASE}/assets/og-image.png`, binary: true },
   ];
 
   const maxAttempts = 12;
@@ -61,11 +60,11 @@ async function verifyLive() {
     for (const c of checks) {
       try {
         const res = await fetchWithTimeout(c.url, { headers: { "Cache-Control": "no-cache" } });
+        const body = await res.text();
         if (res.status !== 200) {
           failures.push(`${c.url} -> HTTP ${res.status}`);
-        } else if (!c.binary) {
-          const body = await res.text();
-          if (!c.expect(body)) failures.push(`${c.url} -> unexpected content`);
+        } else if (!c.expect(body)) {
+          failures.push(`${c.url} -> unexpected content`);
         }
       } catch (err) {
         failures.push(`${c.url} -> ${err.message}`);

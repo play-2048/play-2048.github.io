@@ -5,15 +5,12 @@ on:
     branches: [main]
     paths:
       - "index.html"
-      - "404.html"
       - "style.css"
       - "game.js"
       - "logic.js"
       - "ai.js"
       - "robots.txt"
       - "sitemap.xml"
-      - "manifest.webmanifest"
-      - "assets/**"
       - "30da0eda01c8b130fb8b4813e2fd6c04.txt"
       - "google*.html"
       - "BingSiteAuth.xml"
