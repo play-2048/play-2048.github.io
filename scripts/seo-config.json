@@ -1,0 +1,98 @@
+{
+  "siteUrl": "https://play-2048.github.io",
+  "host": "play-2048.github.io",
+  "indexNowEndpoint": "https://api.indexnow.org/indexnow",
+  "indexNowKeyFile": "30da0eda01c8b130fb8b4813e2fd6c04.txt",
+  "pages": [
+    {
+      "path": "/",
+      "file": "index.html",
+      "watchFiles": [
+        "index.html",
+        "style.css",
+        "game.js",
+        "logic.js",
+        "ai.js",
+        "manifest.webmanifest",
+        "assets/og-image.png",
+        "assets/favicon.svg"
+      ]
+    }
+  ],
+  "autopilot": {
+    "minImpressions": 50,
+    "cooldownDays": 28,
+    "minWinMargin": 1.25,
+    "minNewScoreWhenZero": 25,
+    "minImpressionsForRevert": 100,
+    "minCtrDropToRevert": 0.2,
+    "revertBackoffDays": 90,
+    "maxKeywords": 10,
+    "coreKeywords": [
+      "2048",
+      "play 2048",
+      "ad-free 2048",
+      "rotate flip pivot",
+      "2048 AI",
+      "expectimax AI"
+    ],
+    "allowedExtraKeywords": [
+      "2048 online",
+      "2048 game",
+      "2048 no ads",
+      "no download",
+      "no sign-up",
+      "2048 rotating board",
+      "2048 rotate",
+      "2048 flip",
+      "2048 pivot",
+      "2048 auto-play",
+      "2048 autoplay",
+      "2048 solver",
+      "2048 AI solver",
+      "2048 bot",
+      "browser game",
+      "puzzle game",
+      "number puzzle",
+      "sliding puzzle",
+      "tile puzzle",
+      "4x4 puzzle",
+      "open source 2048",
+      "classic 2048",
+      "4096",
+      "8192"
+    ],
+    "variants": [
+      {
+        "id": "balanced",
+        "title": "2048 with AI Help — Play Ad-Free, Rotate, Flip & Pivot",
+        "description": "Play ad-free 2048 online with Rotate, Flip, and Pivot board moves plus a built-in AI player. Runs in your browser with no ads or sign-up.",
+        "signals": ["2048 online", "play 2048", "2048 game", "browser 2048", "classic 2048", "open source"]
+      },
+      {
+        "id": "ad-free",
+        "title": "2048 No Ads — Play Free Online with Rotate, Flip & AI",
+        "description": "Play 2048 online with no ads, no downloads, and no sign-up. Includes Rotate, Flip, and Pivot board moves plus a built-in Expectimax AI.",
+        "signals": ["ad free", "no ads", "without ads", "no download", "no sign up", "no signup", "free", "clean"]
+      },
+      {
+        "id": "ai",
+        "title": "2048 with AI Help — Auto-Play, Ad-Free, Rotate & Flip",
+        "description": "Play ad-free 2048 with a built-in Expectimax AI auto-play solver, plus Rotate, Flip, and Pivot board moves. Free right in your browser.",
+        "signals": ["ai", "ai help", "solver", "bot", "auto play", "autoplay", "expectimax", "algorithm", "automatic"]
+      },
+      {
+        "id": "transforms",
+        "title": "2048 Rotating Board — Flip, Pivot, Ad-Free & AI Play",
+        "description": "Ad-free 2048 enhanced with Rotate, Flip, and Pivot board moves that keep tiles upright, plus a built-in Expectimax AI. Play free online.",
+        "signals": ["rotate", "rotating", "rotation", "flip", "mirror", "pivot", "spin", "twist", "diagonal", "variant", "variation"]
+      },
+      {
+        "id": "puzzle",
+        "title": "Play 2048 Puzzle — Ad-Free, Rotate, Flip, Pivot & AI",
+        "description": "Free, ad-free 2048 sliding number puzzle in your browser. Merge tiles on a 4x4 grid with Rotate, Flip, Pivot moves, and Expectimax AI.",
+        "signals": ["puzzle", "number", "sliding", "tile", "4x4", "brain", "math", "merge", "4096", "8192", "endless"]
+      }
+    ]
+  }
+}
