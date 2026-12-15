@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>2048 &mdash; Rotating Board Edition</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1 class="title">2048</h1>
+      <div class="scores">
+        <div class="score-box">
+          <div class="score-label">Score</div>
+          <div class="score-value" id="score">0</div>
+        </div>
+        <div class="score-box">
+          <div class="score-label">Best</div>
+          <div class="score-value" id="best">0</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="controls">
+      <button id="rotate-btn" class="btn rotate-btn" title="Rotate board 90° clockwise (R)">&#x21bb; Rotate</button>
+      <button id="flip-btn" class="btn flip-btn" title="Flip board horizontally">&#x21c4; Flip H</button>
+      <button id="pivot-btn" class="btn pivot-btn" title="Pivot board across the / diagonal">&#x27cb; Pivot</button>
+      <button id="restart-btn" class="btn">New Game</button>
+    </div>
+
+    <div class="board-wrap">
+      <div class="board" id="board">
+        <div class="grid" id="grid"></div>
+        <div class="tiles" id="tiles"></div>
+      </div>
+      <div class="overlay hidden" id="overlay">
+        <div class="overlay-message" id="overlay-message"></div>
+        <div class="overlay-buttons">
+          <button class="btn" id="overlay-btn">Try again</button>
+          <button class="btn keep-btn hidden" id="overlay-keep-btn">Keep playing</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ai-controls">
+      <button id="ai-start-btn" class="btn ai-start-btn" title="Let the AI play (Expectimax search)">&#9654; AI play</button>
+      <button id="ai-stop-btn" class="btn ai-stop-btn" disabled>&#9632; Stop AI</button>
+    </div>
+  </div>
+  <script src="logic.js"></script>
+  <script src="ai.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
