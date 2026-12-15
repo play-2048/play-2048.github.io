@@ -2,12 +2,90 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>2048 &mdash; Rotating Board Edition</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2048 with AI Help — Play Ad-Free, Rotate, Flip &amp; Pivot</title>
+  <meta name="description" content="Play ad-free 2048 online with Rotate, Flip, and Pivot board moves plus a built-in AI player. Runs in your browser with no ads or sign-up." />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="theme-color" content="#faf8ef" />
+  <meta name="application-name" content="2048 with AI Help" />
+  <link rel="canonical" href="https://play-2048.github.io/" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Play 2048" />
+  <meta property="og:title" content="2048 with AI Help — Play Ad-Free, Rotate, Flip &amp; Pivot" />
+  <meta property="og:description" content="Play ad-free 2048 online with Rotate, Flip, and Pivot board moves plus a built-in AI player. Runs in your browser with no ads or sign-up." />
+  <meta property="og:url" content="https://play-2048.github.io/" />
+  <meta property="og:locale" content="en_US" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="2048 with AI Help — Play Ad-Free, Rotate, Flip &amp; Pivot" />
+  <meta name="twitter:description" content="Play ad-free 2048 online with Rotate, Flip, and Pivot board moves plus a built-in AI player. Runs in your browser with no ads or sign-up." />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://play-2048.github.io/#website",
+        "name": "Play 2048",
+        "alternateName": "2048 with AI Help",
+        "url": "https://play-2048.github.io/"
+      },
+      {
+        "@type": ["VideoGame", "WebApplication"],
+        "@id": "https://play-2048.github.io/#game",
+        "name": "2048 with AI Help",
+        "alternateName": ["Play 2048", "Ad-Free 2048 with AI"],
+        "description": "An ad-free browser-based 2048 puzzle game enhanced with 90-degree Rotate, horizontal Flip, and anti-diagonal Pivot board transformations, plus a built-in Expectimax AI player.",
+        "url": "https://play-2048.github.io/",
+        "inLanguage": "en",
+        "applicationCategory": "GameApplication",
+        "applicationSubCategory": "Puzzle Game",
+        "genre": ["Puzzle", "Casual", "Strategy"],
+        "keywords": "2048, play 2048, ad-free 2048, rotate flip pivot, 2048 AI, expectimax AI, 2048 online, 2048 no ads, no download, 2048 auto-play",
+        "playMode": "SinglePlayer",
+        "numberOfPlayers": {
+          "@type": "QuantitativeValue",
+          "minValue": 1,
+          "maxValue": 1
+        },
+        "operatingSystem": "Any",
+        "gamePlatform": "Web browser",
+        "browserRequirements": "Requires JavaScript. Works in modern desktop and mobile browsers.",
+        "featureList": [
+          "Ad-free gameplay with no sign-up",
+          "Rotate board 90 degrees clockwise",
+          "Flip board horizontally",
+          "Pivot board across the anti-diagonal",
+          "Built-in Expectimax AI autoplay"
+        ],
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock"
+        },
+        "codeRepository": "https://github.com/play-2048/play-2048.github.io",
+        "publisher": {
+          "@type": "Organization",
+          "name": "play-2048",
+          "url": "https://github.com/play-2048"
+        },
+        "isPartOf": {
+          "@id": "https://play-2048.github.io/#website"
+        }
+      }
+    ]
+  }
+  </script>
+
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="container">
+  <main class="container">
     <header class="header">
       <h1 class="title">2048</h1>
       <div class="scores">
@@ -23,33 +101,35 @@
     </header>
 
     <div class="controls">
-      <button id="rotate-btn" class="btn rotate-btn" title="Rotate board 90° clockwise (R)">&#x21bb; Rotate</button>
-      <button id="flip-btn" class="btn flip-btn" title="Flip board horizontally">&#x21c4; Flip H</button>
-      <button id="pivot-btn" class="btn pivot-btn" title="Pivot board across the / diagonal">&#x27cb; Pivot</button>
-      <button id="restart-btn" class="btn">New Game</button>
+      <button type="button" id="rotate-btn" class="btn rotate-btn" title="Rotate board 90° clockwise (R)">&#x21bb; Rotate</button>
+      <button type="button" id="flip-btn" class="btn flip-btn" title="Flip board horizontally">&#x21c4; Flip H</button>
+      <button type="button" id="pivot-btn" class="btn pivot-btn" title="Pivot board across the / diagonal">&#x27cb; Pivot</button>
+      <button type="button" id="restart-btn" class="btn">New Game</button>
     </div>
 
     <div class="board-wrap">
-      <div class="board" id="board">
+      <div class="board" id="board" role="region" aria-label="2048 game board">
         <div class="grid" id="grid"></div>
         <div class="tiles" id="tiles"></div>
       </div>
       <div class="overlay hidden" id="overlay">
-        <div class="overlay-message" id="overlay-message"></div>
+        <div class="overlay-message" id="overlay-message" aria-live="polite"></div>
         <div class="overlay-buttons">
-          <button class="btn" id="overlay-btn">Try again</button>
-          <button class="btn keep-btn hidden" id="overlay-keep-btn">Keep playing</button>
+          <button type="button" class="btn" id="overlay-btn">Try again</button>
+          <button type="button" class="btn keep-btn hidden" id="overlay-keep-btn">Keep playing</button>
         </div>
       </div>
     </div>
 
     <div class="ai-controls">
-      <button id="ai-start-btn" class="btn ai-start-btn" title="Let the AI play (Expectimax search)">&#9654; AI play</button>
-      <button id="ai-stop-btn" class="btn ai-stop-btn" disabled>&#9632; Stop AI</button>
+      <button type="button" id="ai-start-btn" class="btn ai-start-btn" title="Let the AI play (Expectimax search)">&#9654; AI play</button>
+      <button type="button" id="ai-stop-btn" class="btn ai-stop-btn" disabled>&#9632; Stop AI</button>
     </div>
-  </div>
-  <script src="logic.js"></script>
-  <script src="ai.js"></script>
-  <script src="game.js"></script>
+
+    <noscript><p>Enable JavaScript to play this ad-free 2048 game with Rotate, Flip, Pivot, and AI play.</p></noscript>
+  </main>
+  <script src="logic.js" defer></script>
+  <script src="ai.js" defer></script>
+  <script src="game.js" defer></script>
 </body>
 </html>

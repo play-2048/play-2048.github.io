@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /test.js
+Disallow: /bench.js
+Disallow: /scripts/
+Disallow: /README.md
+Disallow: /SEO.md
+
+Sitemap: https://play-2048.github.io/sitemap.xml

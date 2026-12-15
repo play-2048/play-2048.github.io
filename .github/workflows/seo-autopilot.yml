@@ -1,0 +1,93 @@
+name: SEO Autopilot
+
+on:
+  schedule:
+    # Monthly on the 1st at 09:00 UTC (gives search engines ~4 weeks to recrawl and measure)
+    - cron: "0 9 1 * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Report only without editing index.html or pushing"
+        type: boolean
+        default: false
+      force:
+        description: "Ignore 28-day cooldown and minimum impression threshold"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: seo-autopilot
+  cancel-in-progress: true
+
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run SEO health check & first-party optimization
+        env:
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+          GSC_SITE_URL: ${{ vars.GSC_SITE_URL }}
+          BING_WEBMASTER_API_KEY: ${{ secrets.BING_WEBMASTER_API_KEY }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          flags=(--report-out /tmp/seo-autopilot-report.md)
+          if [ "$DRY_RUN" = "true" ]; then
+            flags+=(--dry-run)
+          else
+            flags+=(--apply)
+          fi
+          if [ "$FORCE" = "true" ]; then
+            flags+=(--force)
+          fi
+          set +e
+          node scripts/seo-optimize.js "${flags[@]}"
+          rc=$?
+          set -e
+          if [ -f /tmp/seo-autopilot-report.md ]; then
+            cat /tmp/seo-autopilot-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit $rc
+
+      - name: Verify SEO checks & logic tests
+        run: |
+          node test.js
+          node scripts/check-seo.js
+
+      - name: Commit, push & trigger deploy
+        if: github.event_name != 'workflow_dispatch' || inputs.dry_run != true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet index.html && git diff --quiet -- .github/seo-state.json 2>/dev/null && [ -z "$(git ls-files --others --exclude-standard .github/seo-state.json)" ]; then
+            echo "No metadata changes to commit."
+            exit 0
+          fi
+
+          node scripts/update-sitemap.js --date "$(date -u +%Y-%m-%d)"
+          node scripts/check-seo.js
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html sitemap.xml .github/seo-state.json
+          git commit -m "chore(seo): autopilot metadata update from search console data"
+          git push origin main
+
+          # Pushes with GITHUB_TOKEN don't trigger on:push workflows, so
+          # dispatch Deploy & Notify explicitly (no personal access token needed).
+          gh workflow run deploy.yml --ref main

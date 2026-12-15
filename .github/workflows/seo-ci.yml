@@ -1,0 +1,36 @@
+name: SEO & Tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run logic tests
+        run: node test.js
+
+      - name: Run SEO checks
+        run: node scripts/check-seo.js
+
+      - name: Check sitemap lastmod freshness
+        run: |
+          if ! node scripts/update-sitemap.js --check; then
+            echo "::warning file=sitemap.xml::sitemap.xml lastmod is older than the latest commit touching site files. Run 'node scripts/update-sitemap.js' if content changed."
+          fi

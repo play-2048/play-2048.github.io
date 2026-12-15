@@ -1,0 +1,92 @@
+name: Deploy & Notify
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "favicon.svg"
+      - "style.css"
+      - "game.js"
+      - "logic.js"
+      - "ai.js"
+      - "robots.txt"
+      - "sitemap.xml"
+      - "30da0eda01c8b130fb8b4813e2fd6c04.txt"
+      - "google*.html"
+      - "BingSiteAuth.xml"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Deploy as normal, but skip sending search engine notifications"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate SEO files
+        run: node scripts/check-seo.js
+
+      - name: Check GitHub Pages source mode
+        id: pages-mode
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          mode=$(gh api "repos/$REPO/pages" --jq '.build_type // empty' 2>/dev/null || true)
+          echo "mode=${mode:-unknown}" >> "$GITHUB_OUTPUT"
+          if [ "$mode" = "legacy" ]; then
+            echo "::warning::GitHub Pages is still set to 'Deploy from a branch'. Switch Settings > Pages > Source to 'GitHub Actions' and re-run this workflow so automated updates deploy directly."
+          fi
+
+      - name: Setup Pages
+        if: steps.pages-mode.outputs.mode != 'legacy'
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        if: steps.pages-mode.outputs.mode != 'legacy'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: "."
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        if: steps.pages-mode.outputs.mode != 'legacy'
+        uses: actions/deploy-pages@v4
+
+      - name: Notify search engines
+        if: steps.pages-mode.outputs.mode != 'legacy' || github.event_name == 'push'
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+          GSC_SITE_URL: ${{ vars.GSC_SITE_URL }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            node scripts/notify-search-engines.js --dry-run
+          else
+            node scripts/notify-search-engines.js
+          fi
